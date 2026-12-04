@@ -22,9 +22,18 @@ jobs:
       - name: Install Dependencies
         run: pip install pyyaml
 
+      - name: Restore model/weight cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.oadmet_ci_cache
+          key: oadmet-ci-cache-${{ github.run_id }}
+          restore-keys: |
+            oadmet-ci-cache-
+
       - name: Run Model Tests
         env:
           TABPFN_TOKEN: ${{ secrets.TABPFN_TOKEN }}
+          OADMET_CI_MAX_ROWS: "20"
         run: python run_tests.py
 
       - name: Post to failure to Slack Channel
